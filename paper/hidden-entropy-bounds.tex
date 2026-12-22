@@ -1,0 +1,316 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,xcolor}
+\definecolor{linkink}{HTML}{065774}
+\usepackage[colorlinks,linkcolor=linkink,citecolor=linkink,urlcolor=linkink,
+ pdftitle={Lower confidence bounds on hidden entropy production from one labeled Markov jump trajectory},
+ pdfauthor={Chris Blaschke}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\emergencystretch}{2em}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\arcosh}{\operatorname{arcosh}}
+\newcommand{\rev}{\mathsf R}
+\begin{document}
+\title{Lower confidence bounds on hidden entropy production\\from one labeled Markov jump trajectory}
+\author{Chris Blaschke\\[-1pt]\small Ax0s}
+\date{December 2026}
+\maketitle
+
+\begin{abstract}
+A detector records every change of a label but misses jumps between states with the same label. How much entropy did the hidden system produce during this run? We turn any suitable bound on a stationary expectation into a lower confidence bound on the realized path entropy, for any initial distribution. We average a bounded score over overlapping windows. No mixing time, rate cap or bound on the number of hidden states is required. At confidence $1-\alpha$, the sharp long-record levels per unit time are different: $c$ for the run and $\alpha c$ for the stationary mean. Here $c$ is the least limiting mean rate among models approximating the stationary ergodic label law in total variation on each fixed interval, assumed positive and finite. In Petkov's five-cycle example the labels look the same forwards and backwards, yet $c$ is about $3.702$ nats per unit time.
+\end{abstract}
+
+\section{Two questions about one run}
+
+The entropy of a particular run can differ substantially from the average over runs. A stationary source might choose between two machines once and stay with its choice. A long record could then reveal much about the chosen machine and little about how often it was chosen. We give separate guarantees for these two questions.
+
+Let $X$ be a finite homogeneous continuous-time Markov chain with generator $q$, initial law $p$ and law $p_T$ at a fixed time $T$. We observe $Y_t=\ell(X_t)$ on $[0,T]$, including all switch times, for a deterministic map to a fixed finite alphabet. All states are even under time reversal. Reverse a path by reversing the order of its states and holding times, using right-continuous paths. Almost surely there are no jumps at the endpoints.
+
+In nats, define
+\begin{equation}\label{eq:S}
+ S_T=\log\frac{p(X_0)}{p_T(X_T)}+
+       \sum_{\text{jumps }i\to j}\log\frac{q_{ij}}{q_{ji}} .
+\end{equation}
+This is the log ratio of the forward path density to the density of the reversed path under the same generator started at $p_T$. The holding factors cancel. A traversed one-way edge gives $+\infty$. This entropy is a log likelihood ratio, not measured heat. For a stationary start $\pi$, the endpoint term telescopes into the jump sum, so
+\[
+ \sigma=\E_\pi S_T/T=\sum_{i\ne j}\pi_iq_{ij}\log\frac{\pi_iq_{ij}}{\pi_jq_{ji}} .
+\]
+Zero numerators contribute zero. We allow all stationary laws, including mixtures on disjoint classes.
+
+\paragraph{From a population inequality to a confidence bound.}
+Choose $0<h<T$ and a list of $M$ bounded measurable scores $f$ of an $h$-long label path. Include the zero score. Require $\sup f-\inf f\le R$ for each score and
+\begin{equation}\label{eq:witness}
+ \E_\pi f(Y_{[0,h]})\le \sigma
+ \qquad\text{for every stationary model described above.}
+\end{equation}
+For example, take any real table $g$ on label pairs and set
+\begin{equation}\label{eq:pair}
+ f=\big[g(Y_0,Y_h)+1-\exp g(Y_h,Y_0)\big]/h .
+\end{equation}
+Indeed the relative entropy of the stationary endpoint pair law $v$ against its transpose is at most $h\sigma$ by data processing on hidden paths. Summing
+$a\log(a/b)-a+b\ge ax-b(e^x-1)$ with $a=v_{ij}, b=v_{ji}, x=g(i,j)$ proves the claim. This example cannot give positive expectation on a reversible signal. Section~\ref{sec:cycle} gives one that can.
+
+Write $Y_{[u,u+h]}$ for the segment translated to start at zero. Set
+\begin{align*}
+ V_f&=\frac{1}{T-h}\int_0^{T-h}f(Y_{[u,u+h]})\,du,\qquad V=\max_f V_f,\\
+ b(x)&=\frac{(1+\theta)x+\theta+\log\theta+Rh}{T}
+               +\frac{R^2h}{8\theta},\qquad \theta\ge1 .
+\end{align*}
+
+\begin{theorem}[Fixed horizon]\label{thm:finite}
+Fix the list, $h,T,R,\theta$ and $0<\alpha<1$ before observation. For any start,
+\begin{equation}\label{eq:run}
+ \Prob\{S_T/T<V-b(\log(M/\alpha))\}\le\alpha .
+\end{equation}
+For a stationary start,
+\begin{equation}\label{eq:mean}
+ \E_\pi V\le\sigma+b(\log M),\qquad
+ \Prob_\pi\{\sigma<[\alpha V-b(\log M)]_+\}\le\alpha ,
+\end{equation}
+where $[x]_+=\max(x,0)$.
+\end{theorem}
+
+Coverage is over runs, not conditional on a particular observation. The two guarantees are separate, not joint. Do not clip the endpoint in \eqref{eq:run} at zero: $S_T$ can be negative. For a fixed list and window, $\theta=\sqrt T$ makes both penalties vanish as $T$ grows. Section~\ref{sec:sharp} shows how to let the list grow as well.
+
+\paragraph{Earlier work.}
+Skinner and Dunkel~\cite[Fig.~2 and ``Two-step estimator'']{SD} bound stationary production using rates of successive transitions. Petkov~\cite[(22)--(23), Appendix J]{P} gives the exact minimum for the reversible signal in Section~\ref{sec:cycle}. His transfer from independent snippets to separated snippets of one trajectory in \cite[Sec.~6]{P} requires an external mixing bound. Raw transition counts are unbounded and cannot simply be substituted into Theorem~\ref{thm:finite}.
+
+Deg\"unther, van der Meer and Seifert~\cite[(11)--(12)]{D} relate a coarse entropy $\Delta S$ to microscopic entropy $\Delta s$ by $\E(e^{-\Delta s}\mid\Gamma)=e^{-\Delta S}$ for their snippets $\Gamma$. Markov's inequality conditional on $\Gamma$ gives a lower bound $\Delta S-\log(1/\alpha)$ on $\Delta s$ with error at most $\alpha$. But the ordinary observed path log ratio is zero if forward and reversed label laws coincide. We use \eqref{eq:witness} instead.
+
+There are already one-record results without a mixing input. Aznagulov~\cite[(8)]{A2} controls antisymmetric scores under equilibrium with a Poisson number of sampled transitions. Petkov~\cite[Lemma 6.2]{P2} controls symmetric scores at two randomized lags under equilibrium. Cao and Xiao~\cite[Theorem 3]{CX} give rate bounds from overlapping windows in a linear Gaussian model with specified constraints on time reversal. Their parameter is not the entropy of the realized path. Aznagulov's reversible companion~\cite[Lemma D.0]{A} bounds path relative entropy to an equilibrium chain by $T\sigma/4$. Here we fit a generally irreversible chain \emph{after conditioning} and pay both for its entropy production and for how well it fits the windows.
+
+Gladden~\cite[(57)]{G} distinguishes exact and limiting costs for binary signals using local weak convergence. We use local total variation and adapt his Poisson playback construction~\cite[(30)--(31)]{G}. His paper mentions a deferred-findings note on p.~2; we could not find it. In the literature we checked through 21 December 2026, we did not find the conversion from \eqref{eq:witness} to \eqref{eq:run} or the two sharp levels below.
+
+\section{Proof of the finite bounds}
+
+Suppose a high score often accompanies low hidden entropy. Condition on those runs. Their law need not be Markov, but we can use its expected traffic to build a stationary chain. One extra jump closes each path. Mixing in a fraction of the reversed traffic controls the fitted entropy. We then compare the score on the selected runs to its expectation on this chain.
+
+\paragraph{Two costs of conditioning.}
+Write $P_q^a$ for the path law from $a$ and $\rev$ for reversal. Condition $P_q^p$ on any event of probability $u>0$ contained in $\{S_T<\infty\}$, obtaining $A$ with marginals $A_s$. Put
+\[
+ C_+=\KL(A\|P_q^{A_0}),\qquad C_-=\KL(\rev A\|P_q^{A_T}).
+\]
+With $p$ and $p_T$ as reference starts instead, these divergences are $\log(1/u)$ and $\log(1/u)+\E_A S_T$, by \eqref{eq:S}. They are finite: jump counts have finite conditional means and the log factors on this event are bounded per jump. Subtracting the initial divergences by the chain rule gives
+\begin{equation}\label{eq:cost}
+ C_+\le\log(1/u),\qquad C_-\le\log(1/u)+\E_A S_T .
+\end{equation}
+
+\paragraph{Fitting the chain.}
+Let $t_i$ be expected occupation times and $N_{ij}$ expected jump counts under $A$. Arrays below are off-diagonal. Set $B_{ij}=A(X_T=i,X_0=j)$ and $Z=N+B$. Then $Z$ has equal row and column sums at each state, and $\sum B_{ij}\le1$. Define
+\[
+ U=\frac{\theta N+N^\top}{1+\theta},\qquad
+ W=\frac{\theta Z+Z^\top}{1+\theta},\qquad
+ G_{ij}=W_{ij}/t_i .
+\]
+Omit zero-occupation states from $G$: they are never visited under $A$, since visits have positive duration almost surely. Choose the diagonal for zero row sums. The law $t/T$ is stationary by balance, with flows $W/T$. Write $\sigma(G)$ for this stationary rate and $C_G=\KL(A\|P_G^{A_0})$.
+
+\begin{lemma}\label{lem:fit}
+The fitted chain satisfies
+\begin{equation}\label{eq:fit}
+ T\sigma(G)+\theta C_G\le C_-+\theta C_++\theta+\log\theta .
+\end{equation}
+\end{lemma}
+\begin{proof}
+For nonnegative arrays write $D(a\|b)=\sum[a\log(a/b)-a+b]$. Let $\Lambda_{ij}=t_i q_{ij}$, retaining all exits, even to omitted states. Extend fitted counts by zeros. Subtracting log path likelihoods gives
+\[
+ C_G-C_+=\sum_{ij}\big[N_{ij}\log(\Lambda_{ij}/W_{ij})+W_{ij}-\Lambda_{ij}\big]
+ =D(N\|W)-D(N\|\Lambda).
+\]
+Terms multiplied by zero counts vanish. The linear terms are the integrated escape rates. Applying the same identity to $\rev A$ with fitted rates $N_{ji}/t_i$ gives $D(N^\top\|\Lambda)\le C_-$ by nonnegativity of the remaining divergence. These fits cover all jumps of positive conditional probability.
+
+The function $D(N^\top\|L)+\theta D(N\|L)$ exceeds its value at $U$ by $(1+\theta)D(U\|L)$, by expansion. Take $L=\Lambda$. Also $U^\top=U/\theta+(1-1/\theta)N^\top$, so convexity gives $D(U^\top\|U)\le D(N^\top\|U)$. The added array $F=W-U$ has mass at most one and $F^\top\le\theta F$. By log-sum,
+\[
+ T\sigma(G)=D(W^\top\|W)
+ \le D(U^\top\|U)+D(F^\top\|F)\le D(N^\top\|U)+\log\theta .
+\]
+Since $W\ge U$, $D(N\|W)\le D(N\|U)+1$. Combining these inequalities yields \eqref{eq:fit}.
+\end{proof}
+
+\paragraph{Comparing windows.}
+For $0\le s\le T-h$ let $A^{[s]}$ be the conditional hidden window law under $A$, shifted to $[0,h]$, and $Q_s$ the $G$ window from $A_s$. For each offset $r\in[0,h)$, take all complete windows starting at $s=r+jh$, $j\ge0$. Then
+\[
+ \sum_{s=r+jh\le T-h}\KL(A^{[s]}\|Q_s)\le C_G .
+\]
+Indeed, split the path into a prefix, those windows and a suffix. Drop the nonnegative prefix and suffix costs in the chain rule. Given the past, the reference for each window uses only its starting state. Averaging the conditional law over pasts with the same starting state can only decrease divergence by convexity. This gives the displayed sum, with the starting marginal matched at each window. Integrating in $r$ bounds the integral over all complete starts by $h C_G$.
+
+For $T-h<s\le T$, use $Q_s$ itself in place of the missing window. Pool uniformly over $[0,T]$. The pooled reference is stationary $G$ because $T^{-1}\int_0^T A_s\,ds=t/T$. Joint convexity bounds the pooled divergence by $hC_G/T$. Removing the added fraction changes the pooled law by at most $h/T$ in total variation (supremum over events). Pinsker's inequality, the range width and \eqref{eq:witness} for $G$ give
+\[
+ \E_A V_f\le\sigma(G)+R\left(\frac hT+\sqrt{\frac{hC_G}{2T}}\right).
+\]
+Using \eqref{eq:fit} and $R\sqrt{hTx/2}-\theta x\le TR^2h/(8\theta)$ for $x\ge0$, then \eqref{eq:cost}, yields
+\begin{equation}\label{eq:cond}
+ \E_A(V_f-S_T/T)\le b(\log(1/u)).
+\end{equation}
+
+\paragraph{Choosing the score.}
+Break ties by list order. If \eqref{eq:run} failed, some maximizing index together with the violation would have probability $u>\alpha/M$. On this event $S_T$ is finite and $V_f-S_T/T>b(\log(M/\alpha))$, contradicting \eqref{eq:cond}. For \eqref{eq:mean} we can assume $\sigma<\infty$. Partition by maximizing index alone and average \eqref{eq:cond}. The average of $\log(1/u)$ is the index entropy, at most $\log M$, and $b$ is affine increasing. This proves the expectation bound. Since $V\ge0$, Markov's inequality now gives \eqref{eq:mean}.\hfill$\square$
+
+\section{Sharp levels for long records}\label{sec:sharp}
+
+Let $P$ be a stationary ergodic law of right-continuous finite-alphabet paths with left limits, under continuous time shifts. Write $P^H$ for its restriction to $[0,H]$. Define the relaxed minimum
+\begin{equation}\label{eq:price}
+ c=c(P)=\inf\left\{\liminf_m\sigma_m:
+     \TV(P_m^H,P^H)\longrightarrow0\ \text{for every fixed }H>0\right\},
+\end{equation}
+where $P_m$ are label laws of stationary finite models of rates $\sigma_m$. Assume $0<c<\infty$. In particular, for each $H,\epsilon>0$ a model exists with error below $\epsilon$ on $[0,H]$ and rate below $c+\epsilon$: take a sequence within $\epsilon/2$ of the infimum, then a sufficiently late low-cost term.
+
+\begin{theorem}[Sharpness]\label{thm:sharp}
+For fixed $0<\alpha<1$, one can choose lists and parameters in Theorem~\ref{thm:finite} depending on $T$ but not on $P$ such that, in probability under every such $P$,
+\[
+ V-b(\log(M/\alpha))\ \longrightarrow\ c,\qquad
+ [\alpha V-b(\log M)]_+\ \longrightarrow\ \alpha c .
+\]
+If label-only lower endpoints $L_T$ have the uniform coverage in \eqref{eq:run}, then for no $\eta>0$ can $P\{L_T>c+\eta\}\to1$. For endpoints with the stationary coverage in \eqref{eq:mean}, the corresponding assertion holds with $\alpha c$ in place of $c$.
+\end{theorem}
+
+The main issue is whether bounded scores see the whole cost in \eqref{eq:price}. We separate finite word distributions from cheaper explanations. To pass back to continuous time we play the words on a Poisson clock. Small errors in jump times alone would not justify total variation convergence.
+
+\subsection*{Scores from finite grids}
+
+Take a mesh $\Delta=1/j!$ and an integer $k\ge1$. For each finite stationary discrete Markov chain with kernel $K$, law $\mu$ and deterministic labels, write $x_{il}=\mu_iK_{il}$ and let $v$ be its distribution on words of $k+1$ labels. In the product of the word simplex and the real line form the closed set
+\[
+ \mathcal C_{\Delta,k}=\overline{\{(v,s):s\ge D(x\|x^\top)/\Delta\}} .
+\]
+It is convex: disjoint mixtures mix both words and costs linearly. A word table $f$ satisfying $v f\le s$ throughout this set gives a score on $[0,k\Delta]$ by sampling at $0,\Delta,\ldots,k\Delta$. It satisfies \eqref{eq:witness}: sampling a stationary jump chain gives $K=e^{\Delta q}$, and projection onto the hidden endpoints gives $D(x\|x^\top)\le\Delta\sigma$.
+
+Let $v_*$ be the grid word law of $P$. Then $(v_*,c)\in\mathcal C_{\Delta,k}$ by the approximation following \eqref{eq:price}. Let $d_{\Delta,k}$ be the least $s$ with $(v_*,s)$ in this set. It equals the supremum of $v_* f$ over the tables above. Indeed, strictly separate any point $(v_*,a)$ with $a<d_{\Delta,k}$ from the closed convex set. With the set on the upper side, the coefficient of $s$ must be nonnegative by upward closure and cannot vanish since $(v_*,c)$ is in the set. Divide by this coefficient to get $s\ge v f$ with $v_* f>a$, absorbing the constant into the table since word probabilities sum to one.
+
+\paragraph{Returning to continuous time.}
+Put $d=\sup_{j,k}d_{\Delta,k}\le c$. For mesh $\Delta=1/j!$ take $k=j/\Delta$. By closure, choose a stationary discrete chain whose word law differs from $v_*$ by less than $1/j$ in total variation and whose divided cost is below $d+1/j$. Play its successive states at independent rate-$1/\Delta$ Poisson ticks, starting at index zero. This stationary chain has generator $(K-I)/\Delta$ and rate exactly $D(x\|x^\top)/\Delta$, since diagonal entries contribute zero.
+
+Fix $H$ and $\epsilon>0$. Choose \emph{one} stationary finite jump chain with generator $Q$ whose label law differs from $P^{H+1}$ by less than $\epsilon$ on $[0,H+1]$. Its rate need not be near $d$. Compare our playback to playback of the $\Delta$-skeleton of this fixed chain. For $j>H+1$, couple the two label words through index $\lfloor(H+1)/\Delta\rfloor$ with mismatch probability at most $1/j+\epsilon$, by projection and the triangle inequality. Use the same independent ticks. The paths on $[0,H]$ agree unless the words differ or the tick count exceeds this index. The latter probability tends to zero since $\Delta$ times the count has mean $H$ and variance $H\Delta$.
+
+The comparison playback has generator $Q_\Delta=(e^{\Delta Q}-I)/\Delta\to Q$. Its hidden path law converges in total variation: choose a constant $a>0$ above all exit rates of $Q$ and $Q_\Delta$ for small $\Delta$. Use common rate-$a$ ticks and the same initial state. At each tick while states agree, couple the corresponding rows of $I+Q/a$ and $I+Q_\Delta/a$ maximally. The probability of any disagreement is at most $aH$ times the largest row distance, which tends to zero. Thus the limsup distance of our playback from $P^H$ is at most $2\epsilon$. Let $\epsilon\downarrow0$. The same playback sequence works on every fixed horizon, proving $c\le d$. Thus the supremum of the grid score expectations is $c$.
+
+\paragraph{Choosing a countable list.}
+Round each valid table slightly down to rational entries, leaving a strict uniform margin. This preserves the supremum. To find such tables, we can reduce each check to a finite size. For fixed $k$, group hidden states by current label and by cells of diameter at most $\delta$ in total variation for their laws of the next $k$ labels. A finite rational box partition suffices. Aggregate the stationary edge masses by cells to form a smaller stationary chain; log-sum cannot increase its cost. The resulting word error is at most $k\delta$. Indeed, from any state compare its next $r\le k$ labels with the cell chain started in its cell. Replacing that state by a stationary draw within its cell costs at most $\delta$ by projection. After one step the next cell then has exactly the aggregated transition law, and the next label is fixed by that cell. Induction for the remaining $r-1$ labels costs at most $(r-1)\delta$. Average over initial states of positive mass.
+
+Thus a sufficient check is to require $v f+k\delta(\max f-\min f)\le D(x\|x^\top)/\Delta$ on chains no larger than the number of cells. For small enough $\delta$ any strictly valid table still has slack in this check. At each such size, label maps are finite in number and word probabilities are polynomials on the compact set of stochastic parameters $(\mu,K)$ with $\mu K=\mu$. For each divergence entry use increasing finite maxima of rational linear lower bounds
+\[
+ a l-b(t-1),\qquad t>0\text{ rational},\quad l\le\log t\text{ rational}.
+\]
+Include zero and use certified lower approximations $l\uparrow\log t$ for each $t$. Their supremum is the entry by scalar optimization, including zero arguments. Strict validity with slack therefore passes at a finite stage by compactness (the strict tests give an increasing open cover). Each finite test is decidable by real quantifier elimination. Interleaving all tables, meshes, partitions with $\delta\downarrow0$ and test stages gives a list independent of $P$. No practical running time is known for this search.
+
+\subsection*{Convergence and the two obstructions}
+
+Include zero first. For the first $n$ entries take $h_n$ to be the largest span or one, whichever is greater. Pad each score to $h_n$ by ignoring the extra suffix. Let $R_n$ be the largest width. For $\theta=\sqrt T$ choose increasing thresholds $T_n\to\infty$ so that for all $T\ge T_n$ we have $T\ge2h_n$, $T>1$ and the corresponding $b(\log(nT))\le1/n$. Use the largest eligible $n$, with $M=n$. For earlier horizons a zero list with $h=T/2$ suffices. Both penalties vanish, even for error $\alpha_T=1/T$.
+
+For every fixed entry the continuous-time ergodic theorem applies to its sliding average, since $T-h_n\to\infty$. Hence $\liminf V\ge c$ almost surely by countability and the grid result. For each $T$, apply the expectation bound to arbitrarily close stationary approximants on $[0,T]$ with rates below $c+\epsilon$. Since $V$ is bounded for this fixed $T$, letting $\epsilon\downarrow0$ gives $\E_P V\le c+b(\log M)$. Now $\E_P(c-V)_+\to0$ by bounded convergence since $V\ge0$, so $\E_P(V-c)_+\to0$ as well. This proves both asserted limits.
+
+For the converse, at each $T>1$ choose a stationary approximant with error below $1/T$ on the entire interval and rate $\sigma_T<c+1/T$. Under these changing models, $V\to c$ in probability by total variation. Equation~\eqref{eq:run} at error $1/T$ gives $\Prob\{S_T/T<c-\eta\}\to0$ for every $\eta>0$. Also $\E e^{-S_T}\le1$ by integrating the reversed density, so $\E(-S_T)_+\le1$. Thus $\E(c-S_T/T)_+\to0$ by truncating at $c$ and bounding the excess by $1/T$. Since $\E S_T/T=\sigma_T<c+1/T$, the opposite positive part tends to zero too. Consequently $S_T/T\to c$ in probability. Any endpoint typically above $c+\eta$ on $P$ would violate coverage on these models with probability tending to one.
+
+For the mean, choose $\alpha<w<1$ so close to $\alpha$ that $wc<\alpha c+\eta$. Mix the approximant with a one-state chain on a disjoint class, giving the approximant weight $w$. The rate $w\sigma_T$ is eventually below $\alpha c+\eta$. If an endpoint exceeded $\alpha c+\eta$ with probability tending to one on $P$, it would do so on the approximant, hence on the mixture with probability at least $w-o(1)>\alpha$. This proves Theorem~\ref{thm:sharp}.\hfill$\square$
+
+\section{A reversible signal: Petkov's five-cycle}\label{sec:cycle}
+
+Petkov~\cite[(22)--(23), Appendix J]{P} gives a stationary signal with labels $0,\ldots,4$ on a cycle and one more label $H$. An excursion starts with a jump from a cycle label to $H$ and ends at the next cycle label. Its duration is the time spent in $H$. With indices modulo five, the occurrence rate matrix and duration density per unit time are
+\[
+ R_{ij}=\begin{cases}
+ 1&i=j,\\
+ 3/5&i,j\text{ neighbors},\\
+ 1/100&\text{otherwise},
+ \end{cases}
+ \qquad f_{ij}(t)=\lambda e^{-\lambda t} R_{ij},\qquad\lambda=111/5 .
+\]
+Here $R$ denotes a matrix, not a score width. Petkov proved the exact finite-model minimum. We show it survives approximation. The difficulty is that rare records with many short excursions can change mean counts without appreciably changing path probabilities.
+
+\begin{proposition}\label{prop:cycle}
+For the law specified by Petkov's construction below, the observed path is reversible and
+\[
+ c=12u\tanh u=3.70232333\ldots,\qquad u=\arcosh(20/17).
+\]
+\end{proposition}
+
+\paragraph{The attaining model.}
+We reproduce the channels of \cite[Appendix J.1]{P} to specify the entire law. Give each cycle state mass $1/10$ and each ordered direct edge between distinct cycle states flow $1/100$. With $e_i$ the coordinate vectors put $v_i=e_{i-1}+2e_i+e_{i+1}$ and $w_i=e_i+e_{i+1}$. The matrix
+\[
+ \frac1{100}\sum_i v_i v_i^\top+\frac{47}{100}\sum_i w_i w_i^\top
+\]
+has entries $1,51/100,1/100$ on the diagonal, neighbors and other pairs. For each term $\omega z z^\top$ mark its center for $v_i$ or its first endpoint for $w_i$ by $m_i=1$, with all other marks zero. Form two rank-one channels
+\[
+ N^\pm_{ab}=\tfrac12\omega z_a z_b\exp\{\pm u(m_a-m_b)\}.
+\]
+Summing the twenty channels gives $R$: only neighboring products are multiplied by $\cosh u=20/17$. For each channel $N$ of total mass $s$, introduce one state labeled $H$ of stationary mass $s/\lambda$. Give it incoming flows equal to the row sums of $N$ and outgoing flows equal to its column sums. Divide flows by source masses for rates. These flows balance by symmetry of $R$, and the added masses sum to $(111/10)/\lambda=1/2$. The chain is irreducible, hence its stationary signal is ergodic.
+
+Each such state exits at rate $\lambda$. Its excursion rates are the outer product of the two flow vectors divided by $s$, namely $N$. Reversing stationary flows swaps the two channels of each term and leaves direct flows unchanged, proving observed reversibility. The log flow ratios on an excursion sum to $\log(N_{ab}/N_{ba})$ on its support. This is zero except on neighbors, where it is $\pm2u$. For each ordered neighboring pair the contributions with these signs have rates in ratio $e^{2u}:1$. Thus the mean rate is $6\cdot2u\tanh u$ since the ordered neighbor mass is $6$. This gives the upper bound.
+
+\paragraph{Truncating the excursions.}
+Fix $0<\delta<L$. In any stationary finite model with these labels count only excursions starting in $(0,1]$ and lasting in $[\delta,L]$. Let $A,B$ denote expected counts for neighboring and all other endpoints (including returns), respectively. These counts are determined on $[0,1+L]$ and together bounded by $1+1/\delta$, since starts are separated by at least $\delta$. We prove, for $A>0$,
+\begin{equation}\label{eq:trunc}
+ \sigma\ge 2A\,\phi(\min(1,B/A)),\qquad
+ \phi(a)=z\tanh z,\quad z=\arcosh(1/a),\quad \phi(0)=+\infty .
+\end{equation}
+The proof adapts the geometric overlap argument of \cite[Appendix J.2]{P}. We keep the duration restriction in both time directions, without assuming equal rates for opposite directions.
+
+Discard states of zero stationary mass and suppose $\sigma$ finite, so all used edges are reciprocal. For each microscopic excursion from a cycle state $i$ through $H$ states $h_1,\ldots,h_k$ to a cycle state $j$, with interior dwell times $t_1,\ldots,t_k$, its rate density is
+\[
+ l=\pi_i q_{ih_1}\left(\prod_{b=1}^k e^{q_{h_bh_b}t_b}\right)
+       \left(\prod_{b=1}^{k-1}q_{h_bh_{b+1}}\right)q_{h_kj}.
+\]
+Let $r$ be the density of its reverse with dwell times reversed. Integrals below include summation over microscopic words and Lebesgue integration over dwell times. Then $\log(l/r)$ sums the log stationary flow ratios on this excursion.
+
+To see the entropy accounting, first include all durations. In each class visiting cycle states, all jumps into, within and out of $H$ belong to complete excursions on the two-sided stationary path by recurrence. For each such edge the expected count per unit time in excursions equals its stationary flow: integrate over start times $s$ with the above rate density, and for each occurrence at offset $t$ use $\int_{\mathbb R}\mathbf1_{\{s+t\in(0,1]\}}\,ds=1$. Nonnegative counting justifies the integration; bounded edge log ratios and finite total flow then give absolute integrability. Direct cycle-to-cycle edges and classes entirely in $H$ contribute nonnegative totals by pairing edges. On any reversal-invariant subset of excursions the integral of $l\log(l/r)$ equals that of $\tfrac12(l-r)\log(l/r)\ge0$. We may therefore retain just the truncated neighboring excursions.
+
+\paragraph{Bounding their overlap.}
+For each ordered label pair integrate $\sqrt{lr}$ over the truncated excursions to obtain a symmetric matrix $G$. For microscopic cycle states $i$ and interior states $h$ set
+\[
+ Z_{ih}=\sqrt{\pi_i q_{ih}q_{hi}},\qquad
+ D_{hh}=q_{hh},\qquad D_{hk}=\sqrt{q_{hk}q_{kh}}\quad(h\ne k).
+\]
+Before summing endpoints by label the matrix is
+\[
+ \int_\delta^L Z e^{tD} Z^\top\,dt .
+\]
+Indeed, expanding the exponential about its diagonal part inserts one off-diagonal factor for each internal jump, with the diagonal exponentials on the successive dwell intervals. More explicitly, writing $D=D_0+E$ with $D_0$ diagonal, iterate
+$e^{tD}=e^{tD_0}+\int_0^t e^{sD_0}E e^{(t-s)D}\,ds$.
+The series converges absolutely on bounded intervals by the factorial bound on simplex volumes. Integrating over $t$ gives exactly the above dwell-time integrals. The boundary factors supply the remaining rates and endpoint masses.
+
+Since $D$ is symmetric with nonnegative off-diagonal entries, $e^{tD/2}$ is symmetric and entrywise nonnegative (shift $D$ by a scalar identity). Splitting at half-time therefore expresses $G$ as an integral of sums of outer products of nonnegative vectors, even after summing rows of $Z$ by label. For any such vector $v$ on the cycle,
+\[
+ \sum_{a,b\ \mathrm{neighbors}}v_a v_b
+ \le \tfrac12\left(\sum_a v_a\right)^2 .
+\]
+Indeed, merge two nonadjacent positive coordinates into the one with larger sum of neighboring coordinates. The left side cannot decrease. Repeat until the support is a singleton or an edge, where the inequality is immediate. Thus the ordered neighbor sum $g$ of $G$ is at most its remaining sum, which is at most $B$ since $\sqrt{lr}\le(l+r)/2$ and reversal preserves the domain.
+
+\paragraph{Charging entropy for low overlap.}
+On the truncated neighboring domain set $m=(l+r)/2$ and $a=\sqrt{lr}/m$ where $m>0$. Then $\int m=A$, $\int ma=g$, and
+\[
+ \tfrac12(l-r)\log(l/r)=2m\phi(a),
+\]
+since $z=\tfrac12|\log(l/r)|$. The function $\phi$ is decreasing and convex: $\phi'(a)=-\cosh z-z/\sinh z$, and the derivative of $\cosh z+z/\sinh z$ in $z>0$ is $\cosh z(\sinh z\cosh z-z)/\sinh^2 z\ge0$. Continuity at $a=1$ gives the endpoint. Jensen now gives $\sigma\ge2A\phi(g/A)$, proving \eqref{eq:trunc}.
+
+For Petkov's signal the two expected counts are $6p$ and $5.1p$ with $p=e^{-\lambda\delta}-e^{-\lambda L}$. For every approximating sequence in \eqref{eq:price} the truncated expectations converge to these values by boundedness. Taking the lower limit in \eqref{eq:trunc} yields at least $12p\phi(17/20)$. Send $\delta\downarrow0$ and $L\uparrow\infty$ to obtain the asserted lower bound.\hfill$\square$
+
+This also supplies a bounded score on $[0,1+L]$ for \eqref{eq:witness}. With $a_0=17/20$ and actual truncated counts $N_A,N_B$, use the tangent
+\[
+ f=2\big[(\phi(a_0)-a_0\phi'(a_0))N_A+\phi'(a_0)N_B\big].
+\]
+Convexity and the negative derivative prove validity even for $B>A$ or $A=0$. Its target expectation is $pc$. At 95\% confidence Theorem~\ref{thm:sharp} gives limiting levels about $3.702$ for the run and $0.185$ for the mean, in nats per unit time.
+
+\section{Limits of the conclusions}
+
+The sharp levels describe what a uniform lower bound can reach with probability tending to one. They do not identify the actual generator's rate. For example, an independent cycle of hidden states can produce entropy without affecting the labels. Nor do the results provide a uniform time to approach these levels, or coverage at a stopping time chosen from the data.
+
+The observation model matters. Missed label switches, noisy readout and states that change under time reversal would require separate arguments. There is no experimental validation.
+
+\paragraph{Disclosure.}
+AI systems developed the proofs, drafted the manuscript and checked finite examples. No human expert has reviewed the proofs. The executable checks are not formal verification or peer review.
+
+{\footnotesize
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{A} M. Aznagulov. Thermodynamic realizability of hidden Markov processes: attainment, observable certificates, an architecture-independent floor, and the price of architecture. \href{https://arxiv.org/abs/2609.14623v2}{arXiv:2609.14623v2} (2026).
+\bibitem{A2} M. Aznagulov. The spectral cost of detecting nonequilibrium at finite temporal resolution. \href{https://arxiv.org/abs/2609.37205}{arXiv:2609.37205}~(2026).
+\bibitem{CX} X. Cao and W. Xiao. Counting hidden velocities from a single trajectory. \href{https://zenodo.org/records/25203424}{Zenodo 25203424} (2026).
+\bibitem{D} J. Deg\"unther, J. van der Meer and U. Seifert. Fluctuating entropy production on the coarse-grained level: inference and localization of irreversibility. \href{https://arxiv.org/abs/2309.07665}{arXiv:2309.07665} (2023).
+\bibitem{G} M. Gladden. The dissipation cost of approximating a reversible binary movie. \href{https://hexagonmath.org/pdf/2612.03983v1}{Hexagon 2612.03983v1} (2026).
+\bibitem{P} S. Petkov. Complete positivity and equilibrium realizations of reversible observations. \href{https://hexagonmath.org/pdf/2611.00658v1}{Hexagon 2611.00658v1}~(2026).
+\bibitem{P2} S. Petkov. Observation cost of nonequilibrium in nonnormal networks: a matched exponent for an explicit four-state generator. \href{https://hexagonmath.org/pdf/2611.00661v1}{Hexagon 2611.00661v1} (2026).
+\bibitem{SD} D. J. Skinner and J. Dunkel. Improved bounds on entropy production in living systems. \href{https://arxiv.org/abs/2011.08765v2}{arXiv:2011.08765v2} (2020).
+\end{thebibliography}}
+\end{document}
