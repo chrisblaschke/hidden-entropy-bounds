@@ -22,7 +22,9 @@ With [uv](https://docs.astral.sh/uv/) and Python 3.10 or later installed, run fr
 uv run --offline --no-project checks/check.py
 ```
 
-No third-party Python packages are required. The script checks the fitted-chain inequality for 1,185 cases on two and three states. It runs seeded simulations of Theorem 1 on two three-state cycles, integrating the score between label changes. The simulations are smoke tests, not estimates of worst-case coverage. A separate two-state calculation rejects a deliberately broken bound: clipping the realized endpoint to zero gives 25% error at a nominal 5%.
+No third-party Python packages are required, so `python3 checks/check.py` works too. The script checks the fitted-chain inequality for 1,185 cases on two and three states. It runs seeded simulations of Theorem 1 on two three-state cycles, integrating the score between label changes. Every state is visible in these simulations. They are smoke tests, not estimates of worst-case coverage.
+
+The script also rejects two deliberately broken bounds at a nominal 5% error. Dropping the last penalty term gives about 19% error in 400 simulated runs of a strongly driven cycle. Clipping the realized endpoint to zero gives 25% error in a two-state calculation. The other constants are proved in the paper, not tested tightly here.
 
 ## Build the PDF
 

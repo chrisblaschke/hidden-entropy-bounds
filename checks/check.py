@@ -100,6 +100,24 @@ def check_endpoints():
             assert average > max(b_run, b_mean / alpha)  # both bounds informative
 
 
+def check_missing_term():
+    # Strongly driven cycle with a wide score. Reverse jumps are rare, and runs
+    # without them look too good. The R^2 h / (8 theta) term must cover this.
+    rng = Random(271828)
+    T, h, theta, alpha, runs = 2000, 0.0004, 1, 0.05, 400
+    p = 20 / 20.03
+    g = [0.0, log(p / (1 - p)), -log(p / (1 - p))]
+    scores = [(g[i] + 1 - exp(g[-i])) / h for i in range(3)]
+    width = max(scores) - min(scores)
+    full = penalty(log(2 / alpha), T, h, width, theta)
+    broken = full - width**2 * h / (8 * theta)  # Incorrect: drops the last term.
+    sample = [cycle_run(rng, p, T, h, scores) for _ in range(runs)]
+    good, bad = (sum(v - b > s for v, s in sample) / runs for b in (full, broken))
+    assert good <= alpha
+    assert bad > 2 * alpha
+    print(f"Missing term rejected: error {bad:.3f} > {alpha}; correct error {good:.3f}")
+
+
 def check_broken_endpoint():
     # Two states with rate 1 in each direction, nonstationary start, zero score.
     # Sum the endpoint law exactly up to floating-point error; jump logs vanish.
@@ -124,4 +142,5 @@ if __name__ == "__main__":
         raise SystemExit("Run without -O: these checks use assertions.")
     check_refit()
     check_endpoints()
+    check_missing_term()
     check_broken_endpoint()

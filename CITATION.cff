@@ -7,7 +7,9 @@ authors:
     affiliation: Ax0s
 date-released: "2026-12-21"
 version: "1.0.0"
-license: CC-BY-4.0
+license:
+  - CC-BY-4.0
+  - MIT
 repository-code: "https://github.com/chrisblaschke/hidden-entropy-bounds"
 url: "https://github.com/chrisblaschke/hidden-entropy-bounds"
 keywords:
