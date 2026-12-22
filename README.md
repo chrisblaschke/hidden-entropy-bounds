@@ -2,7 +2,7 @@
 
 Chris Blaschke, Ax0s · Preprint 1.0.0 · December 2026
 
-[Read the paper](paper/hidden-entropy-bounds.pdf) · [LaTeX source](paper/hidden-entropy-bounds.tex) · [Finite checks](checks/check.py)
+[doi:10.5281/zenodo.25513260](https://doi.org/10.5281/zenodo.25513260) · [Read the paper](paper/hidden-entropy-bounds.pdf) · [LaTeX source](paper/hidden-entropy-bounds.tex) · [Finite checks](checks/check.py)
 
 A detector records all label switches but misses jumps between states with the same label. What can one record tell us about entropy production during that run? What can it tell us about the average over runs?
 
