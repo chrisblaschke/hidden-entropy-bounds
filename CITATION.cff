@@ -5,9 +5,9 @@ authors:
   - family-names: Blaschke
     given-names: Chris
     affiliation: Ax0s
-date-released: "2026-12-21"
-version: "1.0.0"
-doi: "10.5281/zenodo.25513260"
+date-released: "2026-12-23"
+version: "1.0.1"
+doi: "10.5281/zenodo.25581222"
 license:
   - CC-BY-4.0
   - MIT
@@ -19,3 +19,30 @@ keywords:
   - Markov jump processes
   - confidence bounds
   - stochastic thermodynamics
+references:
+  - type: article
+    title: "Two Fundamental Scales of Dissipation Inference"
+    authors:
+      - family-names: Jiang
+        given-names: Weiqi
+    doi: "10.5281/zenodo.25137841"
+    date-published: "2026-12-13"
+    version: "1.0"
+  - type: article
+    title: "Confidence Bounds on Dissipation from Independent Trajectories"
+    authors:
+      - family-names: Jiang
+        given-names: Weiqi
+    doi: "10.5281/zenodo.25311349"
+    date-published: "2026-12-17"
+    version: "1.0"
+  - type: article
+    title: "How Much Dissipation Can a Single Trajectory Certify?"
+    authors:
+      - family-names: Cao
+        given-names: Xu
+      - family-names: Xiao
+        given-names: Wenxuan
+    doi: "10.5281/zenodo.25332687"
+    date-published: "2026-12-17"
+    version: "1.0"
