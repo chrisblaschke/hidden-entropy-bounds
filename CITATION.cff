@@ -21,6 +21,13 @@ keywords:
   - stochastic thermodynamics
 references:
   - type: article
+    title: "Complete positivity and equilibrium realizations of reversible observations"
+    authors:
+      - family-names: Petkov
+        given-names: Samuil
+    url: "https://hexagonmath.org/pdf/2611.00658v1"
+    year: 2026
+  - type: article
     title: "Two Fundamental Scales of Dissipation Inference"
     authors:
       - family-names: Jiang
